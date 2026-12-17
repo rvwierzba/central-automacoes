@@ -370,6 +370,66 @@
 
     .banner.show { display: block; }
 
+    /* Error Logs Strip */
+    .logs-panel {
+      display: none;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .logs-panel.show { display: flex; }
+
+    .logs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--amber);
+    }
+
+    .log-item {
+      background: rgba(17, 18, 17, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .log-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 220px;
+      flex: 1;
+    }
+
+    .log-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--amber);
+    }
+
+    .log-msg {
+      font-size: 13px;
+      color: var(--text-soft);
+      word-break: break-word;
+    }
+
     /* Content Layouts */
     .stack {
       display: flex;
@@ -854,6 +914,7 @@
 
       <main class="workspace">
         <div class="banner" id="error-banner"></div>
+        <section class="logs-panel" id="logs-panel" aria-label="Alertas de erro das automações"></section>
 
         <section class="overview-strip" aria-label="Resumo da fila">
           <button class="stat-tile active" data-tab="vagas" type="button">
@@ -912,6 +973,10 @@
         <label for="input-api-token">Token secreto</label>
         <input id="input-api-token" type="password" placeholder="Cole seu API_TOKEN" />
       </div>
+      <div class="field">
+        <label for="input-chat-url">URL deste chat do Gemini (opcional)</label>
+        <input id="input-chat-url" type="url" placeholder="https://gemini.google.com/app/..." />
+      </div>
       <div class="actions" style="justify-content:space-between;">
         <button class="btn" id="btn-copy-magic" type="button">Copiar link p/ celular</button>
         <div style="display:flex;gap:8px;">
@@ -927,11 +992,13 @@
   <script>
     const STORAGE_KEY_URL = 'rvw_central_api_url';
     const STORAGE_KEY_TOKEN = 'rvw_central_api_token';
+    const STORAGE_KEY_CHAT = 'rvw_central_chat_url';
+    const DEFAULT_CHAT_URL = 'https://gemini.google.com/app';
 
     const state = {
       activeTab: 'vagas',
       includeHistory: false,
-      data: { vagas: [], posts: [], casas: [] },
+      data: { vagas: [], posts: [], casas: [], logs: [] },
     };
 
     const TAB_META = {
@@ -953,6 +1020,7 @@
       return {
         url: localStorage.getItem(STORAGE_KEY_URL) || '',
         token: localStorage.getItem(STORAGE_KEY_TOKEN) || '',
+        chatUrl: localStorage.getItem(STORAGE_KEY_CHAT) || DEFAULT_CHAT_URL,
       };
     }
 
@@ -1031,10 +1099,12 @@
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Erro ao carregar dados.');
 
-        state.data = json.data || { vagas: [], posts: [], casas: [] };
+        state.data = json.data || { vagas: [], posts: [], casas: [], logs: [] };
+        if (!Array.isArray(state.data.logs)) state.data.logs = [];
         const dt = new Date(json.updatedAt || Date.now());
         setSyncState('online', `Sinc. ${dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`);
         updateBadges();
+        renderLogs();
         render();
       } catch (err) {
         setSyncState('error', 'Erro de conexão');
@@ -1077,6 +1147,7 @@
           if (target) target.status = json.status;
         }
         updateBadges();
+        renderLogs();
         render();
       } catch (err) {
         showError(`Erro ao executar ação: ${err.message}`);
@@ -1105,6 +1176,59 @@
           Abra "Configurar API" e informe a URL do Web App do Apps Script e seu token secreto.
         </div>
       `;
+    }
+
+    function renderLogs() {
+      const panel = document.getElementById('logs-panel');
+      const logs = (state.data.logs || []).filter((l) => (l.status || '').toLowerCase() === 'pendente');
+      if (!logs.length) {
+        panel.innerHTML = '';
+        panel.classList.remove('show');
+        return;
+      }
+      panel.classList.add('show');
+      panel.innerHTML = `
+        <div class="logs-head">
+          <span>${logs.length === 1 ? '1 erro pendente nas automações' : logs.length + ' erros pendentes nas automações'}</span>
+        </div>
+        ${logs.map((l) => `
+          <div class="log-item">
+            <div class="log-info">
+              <div class="log-meta">
+                <span>${escapeHtml(l.fluxo || 'Automação')}</span>
+                <span>${escapeHtml(formatDate(l.data))}</span>
+              </div>
+              <div class="log-msg">${escapeHtml(l.mensagem)}</div>
+            </div>
+            <div class="actions" style="margin-top:0;padding-top:0;">
+              <button class="btn btn-accent" data-log-fix="${escapeHtml(l.id)}" type="button">Copiar diagnóstico e abrir chat</button>
+              <button class="btn" data-action="status" data-status="resolvido" data-tab="logs" data-id="${escapeHtml(l.id)}" type="button">Resolver</button>
+            </div>
+          </div>
+        `).join('')}
+      `;
+
+      panel.querySelectorAll('[data-log-fix]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const item = (state.data.logs || []).find((l) => l.id === btn.dataset.logFix);
+          if (!item) return;
+          const prompt = `A automação "${item.fluxo || 'Automações'}" registrou um erro em ${formatDate(item.data) || item.data}:\n\n${item.mensagem}\n\nPode verificar o que aconteceu, corrigir a automação (se necessário) e confirmar o ajuste?`;
+          await copyText(prompt, 'Diagnóstico copiado — cole no chat do Gemini.');
+          const { chatUrl } = getConfig();
+          window.open(chatUrl || DEFAULT_CHAT_URL, '_blank', 'noopener,noreferrer');
+        });
+      });
+
+      panel.querySelectorAll('[data-action="status"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          callAction({
+            action: 'update_status',
+            tab: 'logs',
+            id: btn.dataset.id,
+            status: btn.dataset.status,
+          }, btn);
+        });
+      });
     }
 
     function render() {
@@ -1292,9 +1416,10 @@
     }
 
     function openSettings() {
-      const { url, token } = getConfig();
+      const { url, token, chatUrl } = getConfig();
       document.getElementById('input-api-url').value = url;
       document.getElementById('input-api-token').value = token;
+      document.getElementById('input-chat-url').value = chatUrl === DEFAULT_CHAT_URL ? '' : chatUrl;
       document.getElementById('settings-modal').classList.add('open');
     }
 
@@ -1329,8 +1454,11 @@
         showToast('Preencha a URL e o token.');
         return;
       }
+      const chatUrl = document.getElementById('input-chat-url').value.trim();
       localStorage.setItem(STORAGE_KEY_URL, url);
       localStorage.setItem(STORAGE_KEY_TOKEN, token);
+      if (chatUrl) localStorage.setItem(STORAGE_KEY_CHAT, chatUrl);
+      else localStorage.removeItem(STORAGE_KEY_CHAT);
       closeSettings();
       fetchData();
     });
@@ -1345,8 +1473,10 @@
       const url = (params.get('url') || '').trim();
       const token = (params.get('token') || '').trim();
       if (!url || !token) return false;
+      const chatUrl = (params.get('chat') || '').trim();
       localStorage.setItem(STORAGE_KEY_URL, url);
       localStorage.setItem(STORAGE_KEY_TOKEN, token);
+      if (chatUrl) localStorage.setItem(STORAGE_KEY_CHAT, chatUrl);
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
       showToast('Painel configurado automaticamente.');
       return true;
@@ -1361,8 +1491,10 @@
       }
       localStorage.setItem(STORAGE_KEY_URL, url);
       localStorage.setItem(STORAGE_KEY_TOKEN, token);
+      const chatUrl = document.getElementById('input-chat-url').value.trim();
+      if (chatUrl) localStorage.setItem(STORAGE_KEY_CHAT, chatUrl);
       const base = window.location.origin + window.location.pathname;
-      const magic = `${base}#url=${encodeURIComponent(url)}&token=${encodeURIComponent(token)}`;
+      const magic = `${base}#url=${encodeURIComponent(url)}&token=${encodeURIComponent(token)}${chatUrl ? '&chat=' + encodeURIComponent(chatUrl) : ''}`;
       copyText(magic, 'Link rápido copiado — mande pro celular e abra.');
     });
 

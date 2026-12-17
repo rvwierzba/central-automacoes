@@ -20,6 +20,7 @@ const TABS = {
   vagas: 'Vagas',
   posts: 'Posts_LinkedIn',
   casas: 'Casas_Piracaia',
+  logs: 'Logs',
 };
 
 /**
@@ -84,11 +85,12 @@ function doGet(e) {
     const vagas = readTab_(ss, TABS.vagas, includeHistory).map(attachDraftPreview_);
     const posts = readTab_(ss, TABS.posts, includeHistory);
     const casas = readTab_(ss, TABS.casas, includeHistory);
+    const logs = readTab_(ss, TABS.logs, false);
 
     return jsonResponse_({
       ok: true,
       updatedAt: new Date().toISOString(),
-      data: { vagas, posts, casas },
+      data: { vagas, posts, casas, logs },
     });
   } catch (err) {
     return jsonResponse_({ ok: false, error: String(err && err.message ? err.message : err) });
