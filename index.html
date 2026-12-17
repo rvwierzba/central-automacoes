@@ -912,9 +912,12 @@
         <label for="input-api-token">Token secreto</label>
         <input id="input-api-token" type="password" placeholder="Cole seu API_TOKEN" />
       </div>
-      <div class="actions" style="justify-content:flex-end;">
-        <button class="btn" id="btn-cancel-settings" type="button">Cancelar</button>
-        <button class="btn btn-accent" id="btn-save-settings" type="button">Salvar e sincronizar</button>
+      <div class="actions" style="justify-content:space-between;">
+        <button class="btn" id="btn-copy-magic" type="button">Copiar link p/ celular</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btn-cancel-settings" type="button">Cancelar</button>
+          <button class="btn btn-accent" id="btn-save-settings" type="button">Salvar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1335,6 +1338,35 @@
     document.getElementById('toggle-history').addEventListener('change', (e) => syncHistoryToggles(e.target.checked));
     document.getElementById('m-toggle-history').addEventListener('change', (e) => syncHistoryToggles(e.target.checked));
 
+    function applyMagicHash() {
+      const rawHash = window.location.hash || '';
+      if (!rawHash.includes('url=') || !rawHash.includes('token=')) return false;
+      const params = new URLSearchParams(rawHash.slice(1));
+      const url = (params.get('url') || '').trim();
+      const token = (params.get('token') || '').trim();
+      if (!url || !token) return false;
+      localStorage.setItem(STORAGE_KEY_URL, url);
+      localStorage.setItem(STORAGE_KEY_TOKEN, token);
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      showToast('Painel configurado automaticamente.');
+      return true;
+    }
+
+    document.getElementById('btn-copy-magic').addEventListener('click', () => {
+      const url = document.getElementById('input-api-url').value.trim();
+      const token = document.getElementById('input-api-token').value.trim();
+      if (!url || !token) {
+        showToast('Preencha a URL e o token primeiro.');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_URL, url);
+      localStorage.setItem(STORAGE_KEY_TOKEN, token);
+      const base = window.location.origin + window.location.pathname;
+      const magic = `${base}#url=${encodeURIComponent(url)}&token=${encodeURIComponent(token)}`;
+      copyText(magic, 'Link rápido copiado — mande pro celular e abra.');
+    });
+
+    applyMagicHash();
     fetchData();
   </script>
 </body>
