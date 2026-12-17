@@ -1,0 +1,22 @@
+{
+  "name": "Painel Pessoal — Automações",
+  "short_name": "Painel",
+  "description": "Central pessoal para acompanhar vagas PJ, posts do LinkedIn e casas em Piracaia e Atibaia.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111211",
+  "theme_color": "#111211",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23111211'/%3E%3Crect x='46' y='46' width='42' height='42' rx='10' fill='%23D9F99D'/%3E%3Crect x='104' y='46' width='42' height='42' rx='10' fill='%232C302A'/%3E%3Crect x='46' y='104' width='42' height='42' rx='10' fill='%232C302A'/%3E%3Crect x='104' y='104' width='42' height='42' rx='10' fill='%23F4F3EE'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23111211'/%3E%3Crect x='122' y='122' width='112' height='112' rx='26' fill='%23D9F99D'/%3E%3Crect x='278' y='122' width='112' height='112' rx='26' fill='%232C302A'/%3E%3Crect x='122' y='278' width='112' height='112' rx='26' fill='%232C302A'/%3E%3Crect x='278' y='278' width='112' height='112' rx='26' fill='%23F4F3EE'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

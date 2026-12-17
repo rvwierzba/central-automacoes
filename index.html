@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111211" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Painel — Automações</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #111211;
+      --surface: #191B18;
+      --surface-2: #212420;
+      --surface-3: #292D27;
+      --border: #2C302A;
+      --border-strong: #3B4138;
+      --text: #F4F3EE;
+      --text-soft: #C7C9C2;
+      --muted: #8E948A;
+      --accent: #D9F99D;
+      --accent-ink: #141A0B;
+      --accent-soft: rgba(217, 249, 157, 0.12);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.12);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --success: #86EFAC;
+      --success-soft: rgba(134, 239, 172, 0.12);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --sidebar-w: 256px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .display {
+      font-family: 'Space Grotesk', 'DM Sans', sans-serif;
+    }
+
+    .mono {
+      font-family: 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell */
+    .app {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      min-height: 100vh;
+    }
+
+    /* Desktop Sidebar Rail */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: #141613;
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 6px;
+    }
+
+    .brand-grid {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .brand-grid span {
+      border-radius: 4px;
+      background: var(--surface-3);
+    }
+
+    .brand-grid span:nth-child(1) { background: var(--accent); }
+    .brand-grid span:nth-child(4) { background: var(--text); }
+
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .nav-item.active .nav-count {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .nav-count {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      min-width: 24px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      color: var(--text-soft);
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sync-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .sync-dot.online { background: var(--accent); }
+    .sync-dot.error { background: var(--danger); }
+
+    .side-action {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      text-align: left;
+    }
+
+    .side-action:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .history-switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 6px 2px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .history-switch input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(17, 18, 17, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mobile-header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mobile-header-actions button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      padding: 32px 36px 96px;
+      max-width: 1120px;
+      width: 100%;
+    }
+
+    .overview-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .stat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .stat-tile:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .stat-tile.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .stat-tile.active .stat-label { color: var(--text); }
+
+    .stat-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .stat-tile.active .stat-num { color: var(--accent); }
+
+    .workspace-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .workspace-head h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .workspace-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .mobile-history {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .mobile-history input { accent-color: var(--accent); }
+
+    .banner {
+      display: none;
+      background: var(--danger-soft);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #FECACA;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .banner.show { display: block; }
+
+    /* Content Layouts */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .house-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .card-company {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .card-date {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      color: var(--text-soft);
+      background: var(--surface-2);
+    }
+
+    .pill.email {
+      border-color: rgba(251, 191, 36, 0.4);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .pill.pendente {
+      border-color: rgba(217, 249, 157, 0.35);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill.enviado, .pill.concluido, .pill.postado, .pill.visitado {
+      border-color: rgba(134, 239, 172, 0.35);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .pill.descartado, .pill.warn {
+      border-color: rgba(248, 113, 113, 0.35);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .prose {
+      font-size: 14px;
+      color: var(--text-soft);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Expandable Draft Panel */
+    details.preview-panel {
+      background: #141613;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    details.preview-panel summary {
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-soft);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.preview-panel summary::-webkit-details-marker { display: none; }
+
+    details.preview-panel summary::after {
+      content: 'Ver';
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    details.preview-panel[open] summary::after {
+      content: 'Ocultar';
+    }
+
+    .preview-body {
+      border-top: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .meta-line {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-line strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* LinkedIn Split Layout */
+    .post-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .post-layout.has-media {
+      grid-template-columns: 280px 1fr;
+    }
+
+    .post-img {
+      width: 100%;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #141613;
+      object-fit: cover;
+      max-height: 360px;
+    }
+
+    /* House Card */
+    .house-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .house-media {
+      width: 100%;
+      height: 196px;
+      object-fit: cover;
+      display: block;
+      background: var(--surface-2);
+    }
+
+    .house-empty-media {
+      width: 100%;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+    }
+
+    .house-content {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .house-price {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--accent);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    .btn:hover { background: var(--surface-3); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .btn-accent:hover {
+      background: #C6F36D;
+      border-color: #C6F36D;
+    }
+
+    .btn-ghost-danger {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--danger);
+    }
+
+    .btn-ghost-danger:hover {
+      background: var(--danger-soft);
+      border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    /* Empty State */
+    .empty {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .empty strong {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    /* Mobile Floating Pill Dock */
+    .mobile-dock {
+      display: none;
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      z-index: 30;
+      background: rgba(25, 27, 24, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px;
+      gap: 4px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .dock-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .dock-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .dock-count {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 8, 7, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal h2 { font-size: 20px; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-soft);
+    }
+
+    .field input {
+      background: #141613;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field input:focus { border-color: var(--accent); }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-header { display: flex; }
+      .mobile-dock { display: flex; }
+      .mobile-history { display: inline-flex; }
+      .workspace { padding: 20px 16px 104px; }
+      .overview-strip { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stat-tile { flex-direction: column; gap: 4px; padding: 12px; }
+      .stat-num { font-size: 20px; text-align: left; }
+      .post-layout.has-media { grid-template-columns: 1fr; }
+      .toast { top: auto; bottom: 86px; right: 16px; left: 16px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand-mark">
+        <div class="brand-grid" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <div class="brand-title">Painel</div>
+          <div class="brand-sub">automações pessoais</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Fluxos">
+        <button class="nav-item active" data-tab="vagas" type="button">
+          <span>Vagas PJ</span>
+          <span class="nav-count" id="s-badge-vagas">0</span>
+        </button>
+        <button class="nav-item" data-tab="posts" type="button">
+          <span>LinkedIn</span>
+          <span class="nav-count" id="s-badge-posts">0</span>
+        </button>
+        <button class="nav-item" data-tab="casas" type="button">
+          <span>Casas</span>
+          <span class="nav-count" id="s-badge-casas">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <label class="history-switch">
+          <span>Mostrar histórico</span>
+          <input type="checkbox" id="toggle-history" />
+        </label>
+        <div class="sync-pill">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="last-updated">Não conectado</span>
+        </div>
+        <button class="side-action" id="btn-refresh" type="button">Atualizar dados</button>
+        <button class="side-action" id="btn-settings" type="button">Configurar API</button>
+      </div>
+    </aside>
+
+    <div>
+      <header class="mobile-header">
+        <div class="brand-mark" style="padding:0;">
+          <div class="brand-grid" aria-hidden="true" style="width:24px;height:24px;gap:3px;">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="brand-title" style="font-size:16px;">Painel</div>
+        </div>
+        <div class="mobile-header-actions">
+          <button id="m-btn-refresh" type="button">Atualizar</button>
+          <button id="m-btn-settings" type="button">API</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <div class="banner" id="error-banner"></div>
+
+        <section class="overview-strip" aria-label="Resumo da fila">
+          <button class="stat-tile active" data-tab="vagas" type="button">
+            <span class="stat-label">Vagas</span>
+            <span class="stat-num" id="stat-vagas">0</span>
+          </button>
+          <button class="stat-tile" data-tab="posts" type="button">
+            <span class="stat-label">Posts</span>
+            <span class="stat-num" id="stat-posts">0</span>
+          </button>
+          <button class="stat-tile" data-tab="casas" type="button">
+            <span class="stat-label">Casas</span>
+            <span class="stat-num" id="stat-casas">0</span>
+          </button>
+        </section>
+
+        <div class="workspace-head">
+          <div>
+            <h1 id="section-title">Vagas PJ e CLT</h1>
+            <p class="workspace-desc" id="section-desc">Revise rascunhos do Gmail, copie mensagens ou descarte itens já avaliados.</p>
+          </div>
+          <label class="mobile-history">
+            <input type="checkbox" id="m-toggle-history" />
+            <span>Histórico</span>
+          </label>
+        </div>
+
+        <div id="cards-container" class="stack"></div>
+      </main>
+    </div>
+  </div>
+
+  <nav class="mobile-dock" aria-label="Navegação">
+    <button class="dock-btn active" data-tab="vagas" type="button">
+      Vagas <span class="dock-count" id="d-badge-vagas">0</span>
+    </button>
+    <button class="dock-btn" data-tab="posts" type="button">
+      LinkedIn <span class="dock-count" id="d-badge-posts">0</span>
+    </button>
+    <button class="dock-btn" data-tab="casas" type="button">
+      Casas <span class="dock-count" id="d-badge-casas">0</span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal">
+      <h2 id="settings-title">Conectar planilha</h2>
+      <p style="font-size:13px;color:var(--muted);">
+        Informe a URL do Web App do Google Apps Script e o token gerado por <code>setupToken()</code>. Tudo fica salvo apenas neste navegador.
+      </p>
+      <div class="field">
+        <label for="input-api-url">URL do Web App (/exec)</label>
+        <input id="input-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field">
+        <label for="input-api-token">Token secreto</label>
+        <input id="input-api-token" type="password" placeholder="Cole seu API_TOKEN" />
+      </div>
+      <div class="actions" style="justify-content:flex-end;">
+        <button class="btn" id="btn-cancel-settings" type="button">Cancelar</button>
+        <button class="btn btn-accent" id="btn-save-settings" type="button">Salvar e sincronizar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY_URL = 'rvw_central_api_url';
+    const STORAGE_KEY_TOKEN = 'rvw_central_api_token';
+
+    const state = {
+      activeTab: 'vagas',
+      includeHistory: false,
+      data: { vagas: [], posts: [], casas: [] },
+    };
+
+    const TAB_META = {
+      vagas: {
+        title: 'Vagas PJ e CLT',
+        desc: 'Revise rascunhos do Gmail, copie mensagens ou descarte itens já avaliados.',
+      },
+      posts: {
+        title: 'Conteúdo LinkedIn',
+        desc: 'Posts prontos para copiar e publicar com um toque.',
+      },
+      casas: {
+        title: 'Casas em Piracaia e Atibaia',
+        desc: 'Imóveis dentro da faixa selecionada com foto principal e link direto.',
+      },
+    };
+
+    function getConfig() {
+      return {
+        url: localStorage.getItem(STORAGE_KEY_URL) || '',
+        token: localStorage.getItem(STORAGE_KEY_TOKEN) || '',
+      };
+    }
+
+    function setSyncState(mode, label) {
+      const dot = document.getElementById('sync-dot');
+      dot.className = 'sync-dot' + (mode ? ` ${mode}` : '');
+      document.getElementById('last-updated').textContent = label;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-banner');
+      if (!msg) {
+        el.textContent = '';
+        el.classList.remove('show');
+        return;
+      }
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDate(isoDate) {
+      if (!isoDate) return '';
+      const parts = String(isoDate).split('-');
+      if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      return isoDate;
+    }
+
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text || '');
+        showToast(label || 'Copiado.');
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text || '';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(label || 'Copiado.');
+      }
+    }
+
+    async function fetchData() {
+      const { url, token } = getConfig();
+      if (!url || !token) {
+        setSyncState('', 'Não conectado');
+        renderNotConfigured();
+        return;
+      }
+
+      showError('');
+      setSyncState('', 'Sincronizando...');
+      document.getElementById('btn-refresh').textContent = 'Atualizando...';
+      document.getElementById('m-btn-refresh').textContent = '...';
+
+      try {
+        const query = `${url}?token=${encodeURIComponent(token)}&includeHistory=${state.includeHistory ? '1' : '0'}&_=${Date.now()}`;
+        const res = await fetch(query);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Erro ao carregar dados.');
+
+        state.data = json.data || { vagas: [], posts: [], casas: [] };
+        const dt = new Date(json.updatedAt || Date.now());
+        setSyncState('online', `Sinc. ${dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`);
+        updateBadges();
+        render();
+      } catch (err) {
+        setSyncState('error', 'Erro de conexão');
+        showError(`Falha na conexão: ${err.message}`);
+      } finally {
+        document.getElementById('btn-refresh').textContent = 'Atualizar dados';
+        document.getElementById('m-btn-refresh').textContent = 'Atualizar';
+      }
+    }
+
+    async function callAction(payload, btn) {
+      const { url, token } = getConfig();
+      if (!url || !token) {
+        openSettings();
+        return;
+      }
+
+      const prevText = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Aguarde...';
+      }
+
+      try {
+        // text/plain evita CORS OPTIONS preflight no Google Apps Script
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ ...payload, token }),
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Ação falhou.');
+
+        showToast(payload.action === 'send_draft' ? 'E-mail enviado.' : `Marcado como ${json.status}.`);
+
+        if (!state.includeHistory) {
+          state.data[payload.tab] = (state.data[payload.tab] || []).filter((i) => i.id !== payload.id);
+        } else {
+          const target = (state.data[payload.tab] || []).find((i) => i.id === payload.id);
+          if (target) target.status = json.status;
+        }
+        updateBadges();
+        render();
+      } catch (err) {
+        showError(`Erro ao executar ação: ${err.message}`);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevText;
+        }
+      }
+    }
+
+    function updateBadges() {
+      ['vagas', 'posts', 'casas'].forEach((k) => {
+        const n = (state.data[k] || []).filter((i) => (i.status || '').toLowerCase() === 'pendente').length;
+        document.getElementById(`s-badge-${k}`).textContent = n;
+        document.getElementById(`d-badge-${k}`).textContent = n;
+        document.getElementById(`stat-${k}`).textContent = n;
+      });
+    }
+
+    function renderNotConfigured() {
+      const el = document.getElementById('cards-container');
+      el.className = 'stack';
+      el.innerHTML = `
+        <div class="empty">
+          <strong>Conecte sua planilha</strong>
+          Abra "Configurar API" e informe a URL do Web App do Apps Script e seu token secreto.
+        </div>
+      `;
+    }
+
+    function render() {
+      const meta = TAB_META[state.activeTab];
+      document.getElementById('section-title').textContent = meta.title;
+      document.getElementById('section-desc').textContent = meta.desc;
+
+      document.querySelectorAll('[data-tab]').forEach((el) => {
+        el.classList.toggle('active', el.dataset.tab === state.activeTab);
+      });
+
+      const container = document.getElementById('cards-container');
+      const items = state.data[state.activeTab] || [];
+
+      if (!items.length) {
+        container.className = 'stack';
+        container.innerHTML = `
+          <div class="empty">
+            <strong>Fila limpa</strong>
+            Nenhum item pendente nesta aba no momento.
+          </div>
+        `;
+        return;
+      }
+
+      if (state.activeTab === 'vagas') {
+        container.className = 'stack';
+        container.innerHTML = items.map(renderVaga).join('');
+      } else if (state.activeTab === 'posts') {
+        container.className = 'stack';
+        container.innerHTML = items.map(renderPost).join('');
+      } else {
+        container.className = 'house-grid';
+        container.innerHTML = items.map(renderCasa).join('');
+      }
+
+      bindCardEvents();
+    }
+
+    function renderVaga(item) {
+      const isEmail = (item.tipo || '').toLowerCase() === 'email';
+      const st = (item.status || 'pendente').toLowerCase();
+      const isPending = st === 'pendente';
+      const hasDraft = isEmail && item.rascunho_id && !item.draft_missing;
+
+      return `
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">${escapeHtml(item.titulo)}</div>
+              <div class="card-company">${escapeHtml(item.empresa)}</div>
+            </div>
+            <div class="card-date">${escapeHtml(formatDate(item.data))}</div>
+          </div>
+
+          <div class="pill-row">
+            <span class="pill ${isEmail ? 'email' : ''}">${isEmail ? 'Gmail draft' : 'Mensagem'}</span>
+            <span class="pill ${escapeHtml(st)}">${escapeHtml(st)}</span>
+            ${item.draft_missing ? '<span class="pill warn">Rascunho ausente</span>' : ''}
+          </div>
+
+          ${item.resumo ? `<p class="prose">${escapeHtml(item.resumo)}</p>` : ''}
+
+          ${hasDraft ? `
+            <details class="preview-panel">
+              <summary>Prévia do e-mail — ${escapeHtml(item.draft_to)}</summary>
+              <div class="preview-body">
+                <div class="meta-line"><strong>Assunto:</strong> ${escapeHtml(item.draft_subject)}</div>
+                ${item.draft_attachments && item.draft_attachments.length ? `<div class="meta-line"><strong>Anexo:</strong> ${escapeHtml(item.draft_attachments.join(', '))}</div>` : ''}
+                <p class="prose" style="font-size:13px;margin-top:4px;">${escapeHtml(item.draft_body_plain)}</p>
+              </div>
+            </details>
+          ` : (item.mensagem_pronta ? `
+            <details class="preview-panel">
+              <summary>Texto pronto para abordagem</summary>
+              <div class="preview-body">
+                <p class="prose" style="font-size:13px;">${escapeHtml(item.mensagem_pronta)}</p>
+              </div>
+            </details>
+          ` : '')}
+
+          <div class="actions">
+            ${hasDraft && isPending ? `<button class="btn btn-accent" data-action="send-draft" data-tab="vagas" data-id="${escapeHtml(item.id)}" type="button">Aprovar e enviar</button>` : ''}
+            ${item.mensagem_pronta ? `<button class="btn" data-copy-id="${escapeHtml(item.id)}" data-copy-field="mensagem_pronta" type="button">Copiar texto</button>` : ''}
+            ${item.link ? `<a class="btn" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">Abrir vaga</a>` : ''}
+            ${isPending ? `<button class="btn" data-action="status" data-status="concluido" data-tab="vagas" data-id="${escapeHtml(item.id)}" type="button">Concluir</button>` : ''}
+            ${isPending ? `<button class="btn btn-ghost-danger" data-action="status" data-status="descartado" data-tab="vagas" data-id="${escapeHtml(item.id)}" type="button">Descartar</button>` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderPost(item) {
+      const st = (item.status || 'pendente').toLowerCase();
+      const isPending = st === 'pendente';
+      const hasMedia = Boolean(item.imagem_url);
+
+      return `
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">${escapeHtml(item.tema)}</div>
+            <div class="card-date">${escapeHtml(formatDate(item.data))}</div>
+          </div>
+
+          <div class="pill-row">
+            <span class="pill ${escapeHtml(st)}">${escapeHtml(st)}</span>
+          </div>
+
+          <div class="post-layout ${hasMedia ? 'has-media' : ''}">
+            ${hasMedia ? `<img class="post-img" src="${escapeHtml(item.imagem_url)}" alt="Imagem do post" loading="lazy" />` : ''}
+            <p class="prose">${escapeHtml(item.texto_post)}</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-accent" data-copy-id="${escapeHtml(item.id)}" data-copy-field="texto_post" type="button">Copiar post</button>
+            ${hasMedia ? `<a class="btn" href="${escapeHtml(item.imagem_url)}" target="_blank" rel="noopener noreferrer">Abrir imagem</a>` : ''}
+            ${isPending ? `<button class="btn" data-action="status" data-status="postado" data-tab="posts" data-id="${escapeHtml(item.id)}" type="button">Já postei</button>` : ''}
+            ${isPending ? `<button class="btn btn-ghost-danger" data-action="status" data-status="descartado" data-tab="posts" data-id="${escapeHtml(item.id)}" type="button">Descartar</button>` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCasa(item) {
+      const st = (item.status || 'pendente').toLowerCase();
+      const isPending = st === 'pendente';
+
+      return `
+        <article class="card house-card">
+          ${item.foto_url
+            ? `<img class="house-media" src="${escapeHtml(item.foto_url)}" alt="${escapeHtml(item.titulo)}" loading="lazy" />`
+            : `<div class="house-empty-media">sem foto</div>`}
+          <div class="house-content">
+            <div class="card-header">
+              <div>
+                <div class="card-title">${escapeHtml(item.titulo)}</div>
+                <div class="card-company">${escapeHtml(item.bairro)}</div>
+              </div>
+              <div class="house-price">${escapeHtml(item.preco)}</div>
+            </div>
+
+            <div class="pill-row">
+              <span class="pill ${escapeHtml(st)}">${escapeHtml(st)}</span>
+              <span class="card-date">${escapeHtml(formatDate(item.data))}</span>
+            </div>
+
+            ${item.descricao ? `<p class="prose" style="font-size:13px;">${escapeHtml(item.descricao)}</p>` : ''}
+
+            <div class="actions">
+              ${item.link ? `<a class="btn btn-accent" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">Ver anúncio</a>` : ''}
+              ${isPending ? `<button class="btn" data-action="status" data-status="visitado" data-tab="casas" data-id="${escapeHtml(item.id)}" type="button">Avaliada</button>` : ''}
+              ${isPending ? `<button class="btn btn-ghost-danger" data-action="status" data-status="descartado" data-tab="casas" data-id="${escapeHtml(item.id)}" type="button">Descartar</button>` : ''}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function bindCardEvents() {
+      document.querySelectorAll('[data-copy-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = (state.data[state.activeTab] || []).find((i) => i.id === btn.dataset.copyId);
+          if (!item) return;
+          copyText(item[btn.dataset.copyField] || '', 'Copiado para a área de transferência.');
+        });
+      });
+
+      document.querySelectorAll('[data-action="send-draft"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!window.confirm('Enviar este rascunho pelo Gmail agora?')) return;
+          callAction({ action: 'send_draft', tab: btn.dataset.tab, id: btn.dataset.id }, btn);
+        });
+      });
+
+      document.querySelectorAll('[data-action="status"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          callAction({
+            action: 'update_status',
+            tab: btn.dataset.tab,
+            id: btn.dataset.id,
+            status: btn.dataset.status,
+          }, btn);
+        });
+      });
+    }
+
+    function openSettings() {
+      const { url, token } = getConfig();
+      document.getElementById('input-api-url').value = url;
+      document.getElementById('input-api-token').value = token;
+      document.getElementById('settings-modal').classList.add('open');
+    }
+
+    function closeSettings() {
+      document.getElementById('settings-modal').classList.remove('open');
+    }
+
+    function syncHistoryToggles(checked) {
+      state.includeHistory = checked;
+      document.getElementById('toggle-history').checked = checked;
+      document.getElementById('m-toggle-history').checked = checked;
+      fetchData();
+    }
+
+    document.querySelectorAll('[data-tab]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.activeTab = el.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', fetchData);
+    document.getElementById('m-btn-refresh').addEventListener('click', fetchData);
+    document.getElementById('btn-settings').addEventListener('click', openSettings);
+    document.getElementById('m-btn-settings').addEventListener('click', openSettings);
+    document.getElementById('btn-cancel-settings').addEventListener('click', closeSettings);
+
+    document.getElementById('btn-save-settings').addEventListener('click', () => {
+      const url = document.getElementById('input-api-url').value.trim();
+      const token = document.getElementById('input-api-token').value.trim();
+      if (!url || !token) {
+        showToast('Preencha a URL e o token.');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_URL, url);
+      localStorage.setItem(STORAGE_KEY_TOKEN, token);
+      closeSettings();
+      fetchData();
+    });
+
+    document.getElementById('toggle-history').addEventListener('change', (e) => syncHistoryToggles(e.target.checked));
+    document.getElementById('m-toggle-history').addEventListener('change', (e) => syncHistoryToggles(e.target.checked));
+
+    fetchData();
+  </script>
+</body>
+</html>
